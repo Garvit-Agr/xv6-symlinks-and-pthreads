@@ -2,3 +2,5 @@
 *.dSYM
 *.o
 rough/
+concurrency/airport-troubles/airport-troubles
+*.d
