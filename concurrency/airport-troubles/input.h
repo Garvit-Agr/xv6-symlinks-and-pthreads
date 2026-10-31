@@ -12,7 +12,7 @@ typedef struct {
     int arr_t; // arrival time
 } visits;
 
-void read_input(student *studs, visits *vis, int n, int nstuds, int nvis);
+void read_input(student *studs, visits *vis, int n, int *nstuds, int *nvis);
 void die(char *msg);
 
 #endif

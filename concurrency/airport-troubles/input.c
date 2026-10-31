@@ -8,7 +8,7 @@ void die(char *msg) {
     exit(EXIT_FAILURE);
 }
 
-void read_input(student *studs, visits *vis, int n, int nstuds, int nvis) {
+void read_input(student *studs, visits *vis, int n, int *nstuds, int *nvis) {
     char line[128];
 
     for (int i=0; i<n; i++) {
@@ -16,15 +16,15 @@ void read_input(student *studs, visits *vis, int n, int nstuds, int nvis) {
 
         int t, id;
         if (sscanf(line, "%d Student %d", &t, &id)==2) {
-            studs[nstuds].id=id;
-            studs[nstuds].idx=i;
-            studs[nstuds].arr_t=t;
-            nstuds++;
+            studs[*nstuds].id=id;
+            studs[*nstuds].idx=i;
+            studs[*nstuds].arr_t=t;
+            (*nstuds)++;
         }
         else if (sscanf(line, "%d Immigration officer %d", &t, &id)==2) {
-            vis[nvis].idx=i;
-            vis[nvis].arr_t=t;
-            nvis++;
+            vis[*nvis].idx=i;
+            vis[*nvis].arr_t=t;
+            (*nvis)++;
         }
         else die("airport: bad input line");
     }
