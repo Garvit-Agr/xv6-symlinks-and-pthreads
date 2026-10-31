@@ -9,14 +9,15 @@ int main() {
     int nstuds=0, nvis=0;
 
     int n=0;
-    scanf("%d", &n);
-    if(n<=0) die("number of student's can't be negative or zero.");
+    char line[128];
+    if (!fgets(line, sizeof(line), stdin) || sscanf(line, "%d", &n)!=1) die("bad line count");
+    if(n<0) die("number of student's can't be negative or zero.");
 
-    studs=malloc(sizeof(student)*(n));
-    vis=malloc(sizeof(visits)*(n));
+    studs=malloc(sizeof(student)*(n+1));
+    vis=malloc(sizeof(visits)*(n+1));
     if (!studs || !vis) die("malloc failed");
 
-    read_input(studs, vis, n, nstuds, nvis);
+    read_input(studs, vis, n, &nstuds, &nvis);
 
 
 
