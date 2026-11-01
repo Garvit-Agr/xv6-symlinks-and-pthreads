@@ -4,6 +4,7 @@
 #include "input.h"
 #include "hall.h"
 #include "officer.h"
+#include "handler.h"
 #include "clock.h"
 
 int main() {
@@ -24,9 +25,11 @@ int main() {
 
     hall_start(studs, nstuds);
     officer_start(studs, nstuds, vis, nvis);
+    handler_start(studs, nstuds);
     run_clock();
     hall_join();
     officer_join();
+    handler_join();
 
     free(studs);
     free(vis);

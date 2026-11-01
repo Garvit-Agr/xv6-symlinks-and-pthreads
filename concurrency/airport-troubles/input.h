@@ -10,6 +10,7 @@ typedef struct {
     int scanned;
     int approved;
     int stamped;
+    int claimed; // a handler has picked this bag, it may still be waiting for a belt slot
     int on_belt;
 } student;
 

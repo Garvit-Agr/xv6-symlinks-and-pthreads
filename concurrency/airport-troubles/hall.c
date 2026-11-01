@@ -34,9 +34,10 @@ static void *student_main(void *arg) {
     while (!s->approved) block(&air.approval);
     wait_until(air.now+1); // approving takes the officer 1 unit
     printf("%d Student %d receives stamp\n", air.now, s->id);
-    s->stamped=1;
 
-    wait_until(air.now+1);
+    wait_until(air.now+1); // stamping takes 1 unit, the bag is ready to load only after that
+    s->stamped=1;
+    wake(&air.handler);
     while (air.officer_in) block(&air.hall); // nobody leaves while she is inside
     printf("%d Student %d leaves hall\n", air.now, s->id);
     air.in_hall--;

@@ -13,6 +13,7 @@ airport air={
     .hall={.cv=PTHREAD_COND_INITIALIZER},
     .officer={.cv=PTHREAD_COND_INITIALIZER},
     .approval={.cv=PTHREAD_COND_INITIALIZER},
+    .handler={.cv=PTHREAD_COND_INITIALIZER},
     .baggage={.cv=PTHREAD_COND_INITIALIZER},
     .belt={.cv=PTHREAD_COND_INITIALIZER}
 };

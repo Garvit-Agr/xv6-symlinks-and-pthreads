@@ -32,6 +32,7 @@ typedef struct {
     room hall; // officer is gone, hall is open again
     room officer; // last scan in the hall is done
     room approval; // officer approved the hall
+    room handler; // a stamped bag is ready to be picked
     room baggage; // a handler put a bag on the belt
     room belt; // a belt slot got free
 } airport;
