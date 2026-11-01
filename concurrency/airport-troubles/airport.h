@@ -30,6 +30,7 @@ typedef struct {
     room clock; // time moved forward
     room scanner; // a scanner got free
     room hall; // officer is gone, hall is open again
+    room officer; // last scan in the hall is done
     room approval; // officer approved the hall
     room baggage; // a handler put a bag on the belt
     room belt; // a belt slot got free

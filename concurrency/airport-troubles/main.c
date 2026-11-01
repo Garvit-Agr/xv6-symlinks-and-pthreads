@@ -3,6 +3,7 @@
 
 #include "input.h"
 #include "hall.h"
+#include "officer.h"
 #include "clock.h"
 
 int main() {
@@ -22,8 +23,10 @@ int main() {
     read_input(studs, vis, n, &nstuds, &nvis);
 
     hall_start(studs, nstuds);
+    officer_start(studs, nstuds, vis, nvis);
     run_clock();
     hall_join();
+    officer_join();
 
     free(studs);
     free(vis);

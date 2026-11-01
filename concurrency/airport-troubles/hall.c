@@ -28,6 +28,7 @@ static void *student_main(void *arg) {
     air.free_scan++;
     wake(&air.scanner);
     air.unscanned--;
+    wake(&air.officer);
     s->scanned=1;
 
     while (!s->approved) block(&air.approval);
