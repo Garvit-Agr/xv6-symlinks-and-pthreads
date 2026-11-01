@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
 
@@ -16,6 +17,18 @@ static void *student_main(void *arg) {
     while (air.officer_in) block(&air.hall);
     air.in_hall++;
     air.unscanned++;
+    printf("%d Student %d enters\n", air.now, s->id);
+
+    wait_until(air.now+1); // entering takes 1 unit
+    while (air.free_scan==0) block(&air.scanner);
+    air.free_scan--;
+    printf("%d Student %d scans passport\n", air.now, s->id);
+
+    wait_until(air.now+2); // scanning takes 2 units time
+    air.free_scan++;
+    wake(&air.scanner);
+    air.unscanned--;
+    s->scanned=1;
 
     finish();
     pthread_mutex_unlock(&air.lk);
