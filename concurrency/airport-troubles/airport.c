@@ -1,10 +1,14 @@
+#include <limits.h>
+
 #include "airport.h"
 
 airport air={
+    .next=INT_MAX,
     .free_scan=3,
     .free_slot=2,
     .lk=PTHREAD_MUTEX_INITIALIZER,
-    .cond_clock=PTHREAD_COND_INITIALIZER,
-    .cond_scanner=PTHREAD_COND_INITIALIZER,
-    .cond_hall=PTHREAD_COND_INITIALIZER
+    .cond_driver=PTHREAD_COND_INITIALIZER,
+    .clock={.cv=PTHREAD_COND_INITIALIZER},
+    .scanner={.cv=PTHREAD_COND_INITIALIZER},
+    .hall={.cv=PTHREAD_COND_INITIALIZER}
 };

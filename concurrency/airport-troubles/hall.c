@@ -3,18 +3,21 @@
 
 #include "hall.h"
 #include "airport.h"
+#include "clock.h"
 
 static pthread_t *stu_tid;
 static int nst;
 
 static void *student_main(void *arg) {
-    (void)arg;
+    student *s=arg;
     pthread_mutex_lock(&air.lk);
+    wait_until(s->arr_t);
 
-    while (air.officer_in) pthread_cond_wait(&air.cond_hall, &air.lk);
+    while (air.officer_in) block(&air.hall);
     air.in_hall++;
     air.unscanned++;
 
+    finish();
     pthread_mutex_unlock(&air.lk);
     return NULL;
 }
@@ -23,6 +26,11 @@ void hall_start(student *studs, int nstuds) {
     nst=nstuds;
     stu_tid=malloc(sizeof(pthread_t)*(nstuds+1)); // every student as thread (+1 so malloc never gets 0)
     if (!stu_tid) die("malloc failed");
+    
+    pthread_mutex_lock(&air.lk);
+    air.live+=nstuds;
+    air.busy+=nstuds;
+    pthread_mutex_unlock(&air.lk);
 
     // create threads for every student
     for (int i=0; i<nstuds; i++) {

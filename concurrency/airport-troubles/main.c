@@ -3,6 +3,7 @@
 
 #include "input.h"
 #include "hall.h"
+#include "clock.h"
 
 int main() {
     student *studs;
@@ -21,6 +22,7 @@ int main() {
     read_input(studs, vis, n, &nstuds, &nvis);
 
     hall_start(studs, nstuds);
+    run_clock();
     hall_join();
 
     free(studs);

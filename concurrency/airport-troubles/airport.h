@@ -3,8 +3,20 @@
 
 #include <pthread.h>
 
+// a place where threads sleep, gen goes up on every wake so a sleeper can tell a real wakeup from a spurious one
+typedef struct {
+    pthread_cond_t cv;
+    int waiting; // threads asleep here right now
+    int gen;
+} room;
+
 typedef struct {
     int now; // cur time
+    
+    int next; // earliest time any thread asked to be woken at
+    int live; // count of threads that haven't finished
+    int busy; // count of those, how many are awake, time only moves when this is 0
+
     int in_hall; // no. of students
     int unscanned; // of those, how many haven't finished scanning
     int free_scan; // free passport scanners, starts at 3
@@ -12,11 +24,12 @@ typedef struct {
     int officer_in; // 1 from when she enters till her leave action is over
 
     pthread_mutex_t lk; // guards all of the above
+    pthread_cond_t cond_driver; // run_clock sleeps here while busy>0
 
     // waiting rooms, more get added as threads start needing them
-    pthread_cond_t cond_clock; // time moved forward
-    pthread_cond_t cond_scanner; // a scanner got free
-    pthread_cond_t cond_hall; // officer is gone, hall is open again
+    room clock; // time moved forward
+    room scanner; // a scanner got free
+    room hall; // officer is gone, hall is open again
 } airport;
 
 extern airport air;
