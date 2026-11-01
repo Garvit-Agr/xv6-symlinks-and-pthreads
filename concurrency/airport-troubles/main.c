@@ -15,7 +15,7 @@ int main() {
     int n=0;
     char line[128];
     if (!fgets(line, sizeof(line), stdin) || sscanf(line, "%d", &n)!=1) die("bad line count");
-    if(n<0) die("number of student's can't be negative or zero.");
+    if(n<0) die("number of student's can't be negative");
 
     studs=calloc(n+1, sizeof(student));
     vis=malloc(sizeof(visits)*(n+1));
