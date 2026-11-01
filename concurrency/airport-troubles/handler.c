@@ -34,10 +34,10 @@ static void *handler_main(void *arg) {
         while (air.free_slot==0) block(&air.belt);
         air.free_slot--;
         printf("%d Baggage handler %d loads bag for Student %d\n", air.now, id, s->id);
+
+        wait_until(air.now+1); // loading takes 1 unit, the bag is on the belt only after that
         s->on_belt=1;
         wake(&air.baggage);
-
-        wait_until(air.now+1); // loading takes 1 unit, the handler is busy till then
     }
     finish();
     pthread_mutex_unlock(&air.lk);

@@ -40,10 +40,10 @@ static void *student_main(void *arg) {
     wake(&air.handler);
     while (air.officer_in) block(&air.hall); // nobody leaves while she is inside
     printf("%d Student %d leaves hall\n", air.now, s->id);
+    wait_until(air.now+1); // leaving takes 1 unit
     air.in_hall--;
 
     while (!s->on_belt) block(&air.baggage);
-    wait_until(air.now+1); // handler's load took 1 unit
     printf("%d Student %d collects bag\n", air.now, s->id);
 
     wait_until(air.now+1); // slot is only free once collecting is over
