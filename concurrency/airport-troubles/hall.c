@@ -30,6 +30,24 @@ static void *student_main(void *arg) {
     air.unscanned--;
     s->scanned=1;
 
+    while (!s->approved) block(&air.approval);
+    wait_until(air.now+1); // approving takes the officer 1 unit
+    printf("%d Student %d receives stamp\n", air.now, s->id);
+    s->stamped=1;
+
+    wait_until(air.now+1);
+    while (air.officer_in) block(&air.hall); // nobody leaves while she is inside
+    printf("%d Student %d leaves hall\n", air.now, s->id);
+    air.in_hall--;
+
+    while (!s->on_belt) block(&air.baggage);
+    wait_until(air.now+1); // handler's load took 1 unit
+    printf("%d Student %d collects bag\n", air.now, s->id);
+
+    wait_until(air.now+1); // slot is only free once collecting is over
+    air.free_slot++;
+    wake(&air.belt);
+
     finish();
     pthread_mutex_unlock(&air.lk);
     return NULL;

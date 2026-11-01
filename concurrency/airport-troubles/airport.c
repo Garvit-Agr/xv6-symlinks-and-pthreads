@@ -10,5 +10,8 @@ airport air={
     .cond_driver=PTHREAD_COND_INITIALIZER,
     .clock={.cv=PTHREAD_COND_INITIALIZER},
     .scanner={.cv=PTHREAD_COND_INITIALIZER},
-    .hall={.cv=PTHREAD_COND_INITIALIZER}
+    .hall={.cv=PTHREAD_COND_INITIALIZER},
+    .approval={.cv=PTHREAD_COND_INITIALIZER},
+    .baggage={.cv=PTHREAD_COND_INITIALIZER},
+    .belt={.cv=PTHREAD_COND_INITIALIZER}
 };
