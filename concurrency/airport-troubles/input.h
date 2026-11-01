@@ -5,6 +5,12 @@ typedef struct {
     int id; // student id
     int idx; // line number in input
     int arr_t; // arrival time
+
+    // progress, all start at 0 (due to calloc initialisation) and get set to 1 as the student moves along
+    int scanned;
+    int approved;
+    int stamped;
+    int on_belt;
 } student;
 
 typedef struct {
