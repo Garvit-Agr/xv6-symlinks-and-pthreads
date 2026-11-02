@@ -328,6 +328,26 @@ sys_open(void)
       return -1;
     }
     ilock(ip);
+
+    // follow symlinks unless O_NOFOLLOW, max 10 hops (also stops cycles)
+    for (int depth=0; ip->type==T_SYMLINK && !(omode & O_NOFOLLOW); depth++) {
+        char target[MAXPATH];
+        int len;
+        // read the link text, MAXPATH-1 leaves room for the \0
+        if (depth>=10 || (len=readi(ip, 0, (uint64)target, 0, MAXPATH-1))<=0) {
+            iunlockput(ip); // unlock + release the link
+            end_op(); // close the transaction
+            return -1;
+        }
+        target[len]=0;
+        iunlockput(ip);
+        if ((ip=namei(target))==0) {
+            end_op();
+            return -1;
+        }
+        ilock(ip);
+    }
+
     if (ip->type == T_DIR && omode != O_RDONLY) {
       iunlockput(ip);
       end_op();
