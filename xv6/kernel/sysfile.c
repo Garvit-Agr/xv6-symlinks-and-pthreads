@@ -505,7 +505,28 @@ sys_pipe(void)
   return 0;
 }
 
-// placeholder so the kernel links, the real symlink comes next
+// symlink(target, path): path becomes a T_SYMLINK whose data is the target string
 uint64 sys_symlink(void) {
-    return -1;
+    char target[MAXPATH], path[MAXPATH];
+    struct inode *ip;
+
+    if (argstr(0, target, MAXPATH)<0 || argstr(1, path, MAXPATH)<0) return -1;
+    int len=strlen(target)+1; // +1 stores the \0 too
+
+    begin_op(); // one log transaction for the disk changes below
+    if ((ip=create(path, T_SYMLINK, 0, 0))==0) { // 0 if path exists, else ip comes back locked
+        end_op(); // commits the transaction
+        return -1;
+    }
+
+    // src is kernel memory(0), target isn't looked up so dangling links are fine
+    if (writei(ip, 0, (uint64)target, 0, len)!=len) {
+        iunlockput(ip); // unlock + release ip
+        end_op();
+        return -1;
+    }
+    
+    iunlockput(ip);
+    end_op();
+    return 0;
 }
