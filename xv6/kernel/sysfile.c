@@ -504,3 +504,8 @@ sys_pipe(void)
   }
   return 0;
 }
+
+// placeholder so the kernel links, the real symlink comes next
+uint64 sys_symlink(void) {
+    return -1;
+}
