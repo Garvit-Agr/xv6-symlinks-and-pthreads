@@ -14,7 +14,9 @@ static void *student_main(void *arg) {
     pthread_mutex_lock(&air.lk);
     wait_until(s->arr_t);
 
-    while (air.officer_in) block(&air.hall);
+    while (air.officer_in || air.turn!=s->rank) block(&air.hall);
+    air.turn++;
+    wake(&air.hall); // next one in line may go now
     air.in_hall++;
     air.unscanned++;
     printf("%d Student %d enters\n", air.now, s->id);

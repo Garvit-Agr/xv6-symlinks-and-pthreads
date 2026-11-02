@@ -22,6 +22,7 @@ typedef struct {
     int free_scan; // free passport scanners, starts at 3
     int free_slot; // free belt slots, starts at 2
     int officer_in; // 1 from when she enters till her leave action is over
+    int turn; // rank of the input line that may enter next, so same time lines enter in input order
 
     pthread_mutex_t lk; // guards all of the above
     pthread_cond_t cond_driver; // run_clock sleeps here while busy>0

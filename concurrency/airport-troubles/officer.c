@@ -16,7 +16,10 @@ static void *officer_main(void *arg) {
     pthread_mutex_lock(&air.lk);
     for (int i=0; i<nv; i++) {
         wait_until(vis[i].arr_t);
+        while (air.turn!=vis[i].rank) block(&air.hall); // lines listed before hers at this time go in first
         air.officer_in=1;
+        air.turn++;
+        wake(&air.hall);
         printf("%d Immigration officer 1 enters\n", air.now);
 
         wait_until(air.now+1);

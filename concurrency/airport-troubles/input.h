@@ -5,6 +5,7 @@ typedef struct {
     int id; // student id
     int idx; // line number in input
     int arr_t; // arrival time
+    int rank; // place among all lines sorted by time (ties in input order), lines enter the hall in this order
 
     // progress, all start at 0 (due to calloc initialisation) and get set to 1 as the student moves along
     int scanned;
@@ -17,6 +18,7 @@ typedef struct {
 typedef struct {
     int idx; // line number in input
     int arr_t; // arrival time
+    int rank; // same as for students
 } visits;
 
 void read_input(student *studs, visits *vis, int n, int *nstuds, int *nvis);
