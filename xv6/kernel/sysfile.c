@@ -316,7 +316,17 @@ sys_open(void)
 
   begin_op();
 
-  if (omode & O_CREATE) {
+  // omode = flags given to open.
+  // O_CREATE on an existing symlink: skip create (it can't handle links), the normal path below follows it
+  int islink=0;
+  // creating, allowed to follow, and the path already exists
+  if ((omode & O_CREATE) && !(omode & O_NOFOLLOW) && (ip=namei(path))!=0) {
+      ilock(ip); // namei gives it back unlocked
+      islink=(ip->type==T_SYMLINK);
+      iunlockput(ip); // unlock + release ip
+  }
+
+  if ((omode & O_CREATE) && !islink) { // plain create, unless the path was a symlink
     ip = create(path, T_FILE, 0, 0);
     if (ip == 0) {
       end_op();
