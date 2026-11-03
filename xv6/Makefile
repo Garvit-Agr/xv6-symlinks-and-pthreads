@@ -146,6 +146,7 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
+	$U/_readlink\
 	$U/_symlinktest
 
 fs.img: mkfs/mkfs README $(UPROGS)
