@@ -3,6 +3,9 @@
 #include <pthread.h>
 
 #include "bf.h"
+#include "barrier.h"
+
+static barrier bar;
 
 // what every worker thread gets, dist is shared by all of them
 typedef struct {
@@ -44,12 +47,13 @@ static void *worker(void *arg) {
     int start=((a->id)*B)+(a->id<R ? a->id : R); // R*(B+1)+(id-R)*B for the later ones
     int end=start+size; // exclusive, T>2E just gives empty slices
 
-    // same V-1 rounds as bf_seq, but only over this thread's slice (not synced between threads yet)
+    // same V-1 rounds as bf_seq, but only over this thread's slice
     for (int r=0; r<g->V-1; r++) {
         for (int i=start; i<end; i++) {
             int u=g->ed[i].u, v=g->ed[i].v;
             if (dist[u]!=INT_MAX && dist[u]+1<dist[v]) dist[v]=dist[u]+1;
         }
+        barrier_wait(&bar); // round r fully done before r+1
     }
     return NULL;
 }
@@ -59,12 +63,14 @@ void bf_par(graph *g, int *dist) {
     pthread_t *tid=malloc(sizeof(pthread_t)*g->T);
     targ *args=malloc(sizeof(targ)*g->T);
     if (!tid || !args) die("malloc failed");
+    barrier_init(&bar, g->T);
 
     for (int i=0; i<g->T; i++) {
         args[i]=(targ){g, dist, i}; // own slot per thread, so they don't share one arg
         if (pthread_create(&tid[i], NULL, worker, &args[i])) die("pthread_create failed");
     }
     for (int i=0; i<g->T; i++) pthread_join(tid[i], NULL); // dist is final only after every thread is done
+    barrier_destroy(&bar);
     free(tid);
     free(args);
 }
