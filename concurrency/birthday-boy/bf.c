@@ -51,7 +51,20 @@ static void *worker(void *arg) {
     for (int r=0; r<g->V-1; r++) {
         for (int i=start; i<end; i++) {
             int u=g->ed[i].u, v=g->ed[i].v;
-            if (dist[u]!=INT_MAX && dist[u]+1<dist[v]) dist[v]=dist[u]+1;
+            if (dist[u]==INT_MAX) continue; // not reached yet
+            int new_dist=dist[u]+1;
+
+            // retry till our value is written or someone already wrote a better one
+            while (1) {
+                // __atomic_load_n returns the current value of dist[v], read in one indivisible step
+                // RELAXED = no extra ordering asked for, the barrier already orders rounds
+                int old_dist=__atomic_load_n(&dist[v], __ATOMIC_RELAXED);
+                if (new_dist>=old_dist) break;
+                // __sync_bool_compare_and_swap returns 1 if it wrote new_dist, 0 if it didn't
+                // args: address, expected value, new value; it writes only if dist[v] is still old_dist
+                // 0 means someone changed dist[v] meanwhile, so loop and re-read
+                if (__sync_bool_compare_and_swap(&dist[v], old_dist, new_dist)) break;
+            }
         }
         barrier_wait(&bar); // round r fully done before r+1
     }
