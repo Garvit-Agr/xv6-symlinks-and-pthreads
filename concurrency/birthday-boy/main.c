@@ -9,7 +9,7 @@ int main() {
     read_graph(&g);
     
     int *dist=init_dist(&g);
-    bf_seq(&g, dist);
+    bf_par(&g, dist);
     for (int i=0; i<g.V; i++) printf("%d%c", dist[i], i==g.V-1 ? '\n' : ' '); // no trailing space
 
     free(dist);
