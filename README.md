@@ -33,3 +33,36 @@ Time is a logical clock with no real sleeping. When every thread is asleep, `run
 #### Known bugs
 
 none known
+
+
+## xv6
+
+### Build
+
+```bash
+cd xv6
+make qemu     # boots xv6, Ctrl-A X to quit
+make clean
+```
+
+### Run
+
+```bash
+# in the xv6 shell
+symlinktest
+usertests -q
+ln -s file1 file2
+readlink file2
+```
+
+### Design
+
+A symlink is an inode of a new type, `T_SYMLINK`, and its data blocks hold the target path. `symlink()` creates that inode and writes the path with `writei`, so a dangling target is fine. `open` is the only call that follows links. It reads the target, opens it, and repeats up to 10 times before giving up, which also stops loops. The new `O_NOFOLLOW` flag opens the link itself, and `readlink` uses it to read the path back. `ln -s` calls `symlink()`, and plain `ln` still makes hard links.
+
+### Assumptions
+
+none
+
+### Known bugs
+
+none known
