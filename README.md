@@ -1,10 +1,6 @@
 # Mini Project 3
 
-Mini-project 3 from CS3.301 Operating Systems and Networks, Monsoon 2026
-
-## concurrency
-
-### airport-troubles
+## Airport-Troubles
 
 #### Build
 
@@ -67,9 +63,7 @@ none
 
 none known
 
-## concurrency
-
-### birthday-boy
+## Birthday-Boy
 
 #### Build
 
