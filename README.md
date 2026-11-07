@@ -99,9 +99,9 @@ macOS can't pin a process to some number of cores, so T=4 stands in for the fixe
 
 ![runtime vs T](concurrency/birthday-boy/runtime_vs_t.png)
 
-At V=4000 and E=40000 one thread takes 1.45 s. Two bring it to 0.78 s, three to 0.54 s, and four hit the minimum at 0.43 s. Then it creeps back up and stays near 0.52 s for every T from 5 to 10.
+At V=4000 and E=40000 one thread takes 1.45 s and two take 0.78 s, which is close to a clean halving. Three threads reach about 0.54 s and four reach 0.43 s in this plot, then the curve stays flat near 0.52 s out to T=10. I reran the script on another day and got the same shape with slower absolute numbers, about 0.6 s for every T from 3 to 10 and no dip at T=4. The dip is run-to-run noise, so the parts to rely on are the big drop from 1 to 3 threads and the flat stretch after it.
 
-Four threads run about 3.4x faster than one. The missing 0.6x probably goes to the barrier, since every round is short and ends with all the threads waiting on each other. Past four, I think the extra threads land on the Mac's slower efficiency cores. A round only finishes when the slowest thread does, so they drag it out and add contention on the barrier and the compare-and-swap without shortening anything. I haven't measured that. It's my reading of the curve.
+The flat stretch has two likely causes. Every round is short and ends with all the threads waiting at the barrier, so the barrier cost and the compare-and-swap contention grow with T while each thread's slice shrinks. The Mac also has only 4 fast cores, so the extra threads run on the slower ones, and a round only finishes when the slowest thread does. I haven't measured either of these. They are my reading of the curve.
 
 #### Assumptions
 
