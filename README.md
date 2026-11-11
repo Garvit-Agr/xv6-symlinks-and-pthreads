@@ -83,7 +83,7 @@ The first line is `V E N T`, followed by E lines of `S D`. The program prints th
 
 #### Design
 
-Every input edge goes both ways, so I store 2E directed edges in one flat array and give each of the T threads an equal slice of it. A thread relaxes its slice once per round, for V-1 rounds. Between rounds everyone waits at a barrier, which keeps round r+1 from starting while some thread is still inside round r. The built-in `pthread_barrier_t` is banned (Q11, Q17), so `barrier.c` makes one from a mutex and a condition variable. Two threads can hit the same vertex in the same round, which is why a distance gets lowered by a compare-and-swap loop that retries until its value lands or someone has already written a smaller one.
+Every input edge goes both ways, so I store 2E directed edges in one flat array and give each of the T threads an equal slice of it. A thread relaxes its slice once per round, for V-1 rounds. Between rounds everyone waits at a barrier, which keeps round r+1 from starting while some thread is still inside round r. The built-in `pthread_barrier_t` is banned (Q11, Q17), so `barrier.c` makes one from a mutex and a condition variable. Atomics are banned too (doubt doc q22), so each round reads the old distances and writes the new ones into a second array, with one mutex around every write. After a second barrier the threads copy the new values back into the first array.
 
 #### Performance
 
@@ -93,15 +93,15 @@ Everything here comes from `bench.py`, run on a MacBook Air M4. It has 10 cores,
 
 ![runtime vs V](concurrency/birthday-boy/runtime_vs_v.png)
 
-macOS can't pin a process to some number of cores, so T=4 stands in for the fixed core count, with E=10V. The fit gives k = 3.39e-09 in runtime = k·V·E, and the measured line hugs it. E grows with V here, which makes the whole thing a V² curve: going from V=4000 to V=8000 takes the run from about 0.6 s to 2.15 s.
+macOS can't pin a process to some number of cores, so T=4 stands in for the fixed core count, with E=10V. The fit gives k = 1.35e-09 in runtime = k·V·E, and the measured line hugs it. E grows with V here, which makes the whole thing a V² curve: going from V=4000 to V=8000 takes the run from about 0.25 s to about 0.85 s.
 
 ##### Runtime vs Number of Threads
 
 ![runtime vs T](concurrency/birthday-boy/runtime_vs_t.png)
 
-At V=4000 and E=40000 one thread takes 1.45 s and two take 0.78 s, which is close to a clean halving. Three threads reach about 0.54 s and four reach 0.43 s in this plot, then the curve stays flat near 0.52 s out to T=10. I reran the script on another day and got the same shape with slower absolute numbers, about 0.6 s for every T from 3 to 10 and no dip at T=4. The dip is run-to-run noise, so the parts to rely on are the big drop from 1 to 3 threads and the flat stretch after it.
+At V=4000 and E=40000 one thread takes about 0.6 s and two take about 0.35 s. By four threads it is down to about 0.2 s, the lowest point. After that it jumps back to about 0.3 s, stays near 0.3 s until T=12, and then climbs steadily to about 0.5 s at T=24.
 
-The flat stretch has two likely causes. Every round is short and ends with all the threads waiting at the barrier, so the barrier cost and the compare-and-swap contention grow with T while each thread's slice shrinks. The Mac also has only 4 fast cores, so the extra threads run on the slower ones, and a round only finishes when the slowest thread does. I haven't measured either of these. They are my reading of the curve.
+The climb has a few likely causes. Every round ends with two barriers, so the time spent waiting grows with T while each thread's slice shrinks. The Mac has only 4 fast cores out of 10 (6 are efficiency cores), so threads past four run on slower ones, and past 10 threads they have to share cores, so the OS keeps pausing some of them while every round waits for the slowest. All the threads also queue on one lock when they write. They are my reading of the curve.
 
 #### Assumptions
 
