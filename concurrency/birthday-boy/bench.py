@@ -36,7 +36,7 @@ def run_benchmark(graph_str):
 def apply_watermark():
     """Applies the exact watermark formatting required by the assignment."""
     plt.text(
-        0.95, 0.95,
+        0.85, 0.95,
         USERNAME,
         ha="right", va="top",
         transform=plt.gca().transAxes,
@@ -86,7 +86,7 @@ def plot_runtime_vs_T():
     """Generates Plot 2: Runtime vs Threads for a fixed V and E."""
     V = 4000
     E = 40000
-    T_vals = [1, 2, 3, 4, 5, 6, 8, 10] 
+    T_vals = [i+1 for i in range(24)]
     avg_runtimes = []
     
     print(f"\n--- Running Plot 2 Benchmarks (Fixed V={V}, E={E}) ---")
