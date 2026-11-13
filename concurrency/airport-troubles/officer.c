@@ -10,7 +10,7 @@ static student *stu;
 static visits *vis;
 static int nst, nv;
 
-// one thread does every visit in input order
+// one thread does every visit in time order (vis is sorted in input.c)
 static void *officer_main(void *arg) {
     (void)arg;
     pthread_mutex_lock(&air.lk);

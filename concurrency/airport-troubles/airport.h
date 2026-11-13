@@ -27,7 +27,7 @@ typedef struct {
     pthread_mutex_t lk; // guards all of the above
     pthread_cond_t cond_driver; // run_clock sleeps here while busy>0
 
-    // waiting rooms, more get added as threads start needing them
+    // waiting rooms, one per thing a thread can wait for
     room clock; // time moved forward
     room scanner; // a scanner got free
     room hall; // officer is gone, hall is open again

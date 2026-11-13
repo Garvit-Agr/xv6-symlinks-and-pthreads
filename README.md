@@ -83,7 +83,7 @@ The first line is `V E N T`, followed by E lines of `S D`. The program prints th
 
 #### Design
 
-Every input edge goes both ways, so I store 2E directed edges in one flat array and give each of the T threads an equal slice of it. A thread relaxes its slice once per round, for V-1 rounds. Between rounds everyone waits at a barrier, which keeps round r+1 from starting while some thread is still inside round r. The built-in `pthread_barrier_t` is banned (Q11, Q17), so `barrier.c` makes one from a mutex and a condition variable. Atomics are banned too (doubt doc q22), so each round reads the old distances and writes the new ones into a second array, with one mutex around every write. After a second barrier the threads copy the new values back into the first array.
+Every input edge goes both ways, so I store 2E directed edges in one flat array and give each of the T threads an equal slice of it. A thread relaxes its slice once per round, for V-1 rounds. Between rounds everyone waits at a barrier, which keeps round r+1 from starting while some thread is still inside round r. The built-in `pthread_barrier_t` is banned (Q11, Q17), so `barrier.c` makes one from a mutex and a condition variable. Atomics are banned too (doubt doc q22), so each round reads the old distances and writes the new ones into a second array, with one mutex around every write. Before that end-of-round barrier there is a second one: once every thread has finished relaxing, each copies its share of the new values back into the first array.
 
 #### Performance
 
